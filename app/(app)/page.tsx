@@ -1,8 +1,10 @@
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
+import { getT } from '@/lib/t';
 
 export default async function DashboardPage() {
   const supabase = await createClient();
+  const { t } = await getT();
 
   const [{ count: condoCount }, { count: unitCount }, { count: applianceCount }] =
     await Promise.all([
@@ -12,16 +14,16 @@ export default async function DashboardPage() {
     ]);
 
   const stats = [
-    { label: 'Total Condos', value: condoCount ?? 0 },
-    { label: 'Total Units', value: unitCount ?? 0 },
-    { label: 'Total Appliances', value: applianceCount ?? 0 },
+    { label: t('total_condos'), value: condoCount ?? 0 },
+    { label: t('total_units'), value: unitCount ?? 0 },
+    { label: t('total_appliances'), value: applianceCount ?? 0 },
   ];
 
   return (
     <div className="container-page">
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold">Dashboard</h1>
-        <Link href="/condos" className="btn btn-primary">Browse Condos</Link>
+        <h1 className="text-2xl font-bold">{t('dashboard')}</h1>
+        <Link href="/condos" className="btn btn-primary">{t('browse_condos')}</Link>
       </div>
 
       <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))' }}>

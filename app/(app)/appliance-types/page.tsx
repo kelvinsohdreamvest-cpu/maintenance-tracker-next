@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { requireAdmin } from '@/lib/requireAdmin';
+import { getT } from '@/lib/t';
 import { addType, deleteType } from './actions';
 
 export default async function ApplianceTypesPage({
@@ -8,6 +9,7 @@ export default async function ApplianceTypesPage({
   searchParams: Promise<{ error?: string }>;
 }) {
   await requireAdmin();
+  const { t } = await getT();
   const { error } = await searchParams;
   const supabase = await createClient();
 
@@ -18,31 +20,31 @@ export default async function ApplianceTypesPage({
 
   return (
     <div className="container-page" style={{ maxWidth: 760 }}>
-      <h1 className="text-2xl font-bold mb-5">Appliance Types</h1>
+      <h1 className="text-2xl font-bold mb-5">{t('appliance_types')}</h1>
 
       <div className="card">
-        <h2 className="font-semibold mb-3">Add New Type</h2>
-        {error === 'exists' && <div className="bg-red-100 text-red-600 border border-red-200 rounded-lg px-3 py-2 text-sm mb-4">That type already exists.</div>}
+        <h2 className="font-semibold mb-3">{t('add_new_type')}</h2>
+        {error === 'exists' && <div className="bg-red-100 text-red-600 border border-red-200 rounded-lg px-3 py-2 text-sm mb-4">{t('err_type_exists')}</div>}
         <form action={addType} className="flex gap-2">
-          <input name="name" required placeholder="e.g. Kettle, Vacuum, TV" className="input flex-1" />
-          <button className="btn btn-primary">+ Add</button>
+          <input name="name" required placeholder={t('ph_new_type')} className="input flex-1" />
+          <button className="btn btn-primary">{t('add_btn')}</button>
         </form>
       </div>
 
       <div className="card !p-0">
         <div className="table-wrap">
           <table className="data">
-            <thead><tr><th>Type</th><th>In Use</th><th></th></tr></thead>
+            <thead><tr><th>{t('col_type')}</th><th>{t('in_use')}</th><th></th></tr></thead>
             <tbody>
-              {(types || []).map((t) => {
-                const n = counts.get(t.name) || 0;
+              {(types || []).map((ty) => {
+                const n = counts.get(ty.name) || 0;
                 return (
-                  <tr key={t.id}>
-                    <td className="font-medium">{t.name}</td>
-                    <td>{n > 0 ? <span className="badge badge-blue">{n} appliance{n > 1 ? 's' : ''}</span> : <span className="text-gray-400">—</span>}</td>
+                  <tr key={ty.id}>
+                    <td className="font-medium">{ty.name}</td>
+                    <td>{n > 0 ? <span className="badge badge-blue">{n} {t('appliances_suffix')}</span> : <span className="text-gray-400">—</span>}</td>
                     <td className="text-right">
-                      <form action={deleteType.bind(null, t.id, t.name)} className="inline">
-                        <button className="btn btn-sm btn-danger">Delete</button>
+                      <form action={deleteType.bind(null, ty.id, ty.name)} className="inline">
+                        <button className="btn btn-sm btn-danger">{t('delete')}</button>
                       </form>
                     </td>
                   </tr>
@@ -52,7 +54,7 @@ export default async function ApplianceTypesPage({
           </table>
         </div>
       </div>
-      <p className="text-gray-400 text-xs mt-3">Deleting a type only removes it from the dropdown. Appliances already saved with that type are not affected.</p>
+      <p className="text-gray-400 text-xs mt-3">{t('type_note')}</p>
     </div>
   );
 }

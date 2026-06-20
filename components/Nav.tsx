@@ -1,36 +1,39 @@
 import Link from 'next/link';
 import { logout } from '@/app/(app)/actions';
+import { getT } from '@/lib/t';
 
 type Props = {
   displayName: string;
   isAdmin: boolean;
 };
 
-export default function Nav({ displayName, isAdmin }: Props) {
+export default async function Nav({ displayName, isAdmin }: Props) {
+  const { t, lang } = await getT();
   return (
     <nav
       className="flex items-center flex-wrap gap-x-6 gap-y-2 px-6 py-2 text-white"
       style={{ background: '#1e3a5f', minHeight: 56 }}
     >
-      <span className="font-bold text-[1.05rem] whitespace-nowrap mr-2">🏠 Maintenance Tracker</span>
-      <Link href="/" className="text-white/80 hover:text-white text-sm font-medium">Dashboard</Link>
-      <Link href="/condos" className="text-white/80 hover:text-white text-sm font-medium">Condos</Link>
-      <Link href="/activity" className="text-white/80 hover:text-white text-sm font-medium">Activity Log</Link>
+      <span className="font-bold text-[1.05rem] whitespace-nowrap mr-2">{t('brand')}</span>
+      <Link href="/" className="text-white/80 hover:text-white text-sm font-medium">{t('nav_dashboard')}</Link>
+      <Link href="/condos" className="text-white/80 hover:text-white text-sm font-medium">{t('nav_condos')}</Link>
+      <Link href="/activity" className="text-white/80 hover:text-white text-sm font-medium">{t('nav_activity')}</Link>
       {isAdmin && (
         <>
-          <Link href="/appliance-types" className="text-white/80 hover:text-white text-sm font-medium">Appliance Types</Link>
-          <Link href="/users" className="text-white/80 hover:text-white text-sm font-medium">Users</Link>
+          <Link href="/appliance-types" className="text-white/80 hover:text-white text-sm font-medium">{t('nav_appliance_types')}</Link>
+          <Link href="/users" className="text-white/80 hover:text-white text-sm font-medium">{t('nav_users')}</Link>
         </>
       )}
       <div className="ml-auto flex items-center gap-4 whitespace-nowrap">
-        <span className="text-sm">👤 {displayName}</span>
+        <span className="text-sm">
+          <Link href="/lang/zh" style={{ color: lang === 'zh' ? '#fff' : 'rgba(255,255,255,0.6)', fontWeight: lang === 'zh' ? 700 : 400 }}>中文</Link>
+          <span className="text-white/40 mx-1">|</span>
+          <Link href="/lang/en" style={{ color: lang === 'en' ? '#fff' : 'rgba(255,255,255,0.6)', fontWeight: lang === 'en' ? 700 : 400 }}>EN</Link>
+        </span>
+        <Link href="/account/password" className="text-sm">👤 {displayName}</Link>
         <form action={logout}>
-          <button
-            type="submit"
-            className="text-white text-xs px-3 py-1 rounded-md border-none cursor-pointer"
-            style={{ background: 'rgba(255,255,255,0.15)' }}
-          >
-            Logout
+          <button type="submit" className="text-white text-xs px-3 py-1 rounded-md border-none cursor-pointer" style={{ background: 'rgba(255,255,255,0.15)' }}>
+            {t('logout')}
           </button>
         </form>
       </div>

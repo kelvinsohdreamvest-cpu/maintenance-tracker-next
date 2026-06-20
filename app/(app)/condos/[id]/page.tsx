@@ -1,13 +1,14 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
+import { getT } from '@/lib/t';
 
-const BEHAVIOR: Record<string, { label: string; cls: string }> = {
-  Casual: { label: '😎 Casual', cls: 'badge-blue' },
-  Cooperative: { label: '👍 Cooperative', cls: 'badge-green' },
-  Strict: { label: '🤐 Strict', cls: 'badge-yellow' },
-  Difficult: { label: '😤 Difficult', cls: 'badge-red' },
-  'Not Contacted': { label: '❓ Not Contacted', cls: 'badge-gray' },
+const BEHAVIOR: Record<string, { cls: string }> = {
+  Casual: { cls: 'badge-blue' },
+  Cooperative: { cls: 'badge-green' },
+  Strict: { cls: 'badge-yellow' },
+  Difficult: { cls: 'badge-red' },
+  'Not Contacted': { cls: 'badge-gray' },
 };
 
 export default async function CondoDetailPage({
@@ -20,6 +21,7 @@ export default async function CondoDetailPage({
   const { id } = await params;
   const { q } = await searchParams;
   const supabase = await createClient();
+  const { t } = await getT();
 
   const { data: condo } = await supabase.from('condos').select('*').eq('id', id).single();
   if (!condo) redirect('/condos');
@@ -36,7 +38,7 @@ export default async function CondoDetailPage({
   return (
     <div className="container-page">
       <div className="text-sm text-gray-500 mb-2">
-        <Link href="/condos" style={{ color: '#6b7280' }}>Condos</Link> › {condo.name}
+        <Link href="/condos" style={{ color: '#6b7280' }}>{t('condos')}</Link> › {condo.name}
       </div>
       <div className="flex items-center justify-between mb-5 flex-wrap gap-2">
         <div>
@@ -44,29 +46,29 @@ export default async function CondoDetailPage({
           {condo.notes && <div className="text-gray-500 text-sm mt-1">{condo.notes}</div>}
         </div>
         <div className="flex gap-2">
-          <Link href={`/condos/${condo.id}/edit`} className="btn btn-secondary">Edit Condo</Link>
-          <Link href={`/condos/${condo.id}/units/new`} className="btn btn-primary">+ Add Unit</Link>
+          <Link href={`/condos/${condo.id}/edit`} className="btn btn-secondary">{t('edit_condo')}</Link>
+          <Link href={`/condos/${condo.id}/units/new`} className="btn btn-primary">{t('add_unit')}</Link>
         </div>
       </div>
 
       <form method="get" className="flex gap-2 mb-5">
-        <input name="q" defaultValue={q || ''} placeholder="Search unit, block, owner..." className="input flex-1" />
-        <button className="btn btn-secondary">Search</button>
-        {q && <Link href={`/condos/${condo.id}`} className="btn btn-secondary">Clear</Link>}
+        <input name="q" defaultValue={q || ''} placeholder={t('search_unit')} className="input flex-1" />
+        <button className="btn btn-secondary">{t('search')}</button>
+        {q && <Link href={`/condos/${condo.id}`} className="btn btn-secondary">{t('clear')}</Link>}
       </form>
 
       <div className="card !p-0">
         {!units || units.length === 0 ? (
           <div className="text-center text-gray-500 py-12">
-            <p>No units in this condo yet.</p>
-            <Link href={`/condos/${condo.id}/units/new`} className="btn btn-primary mt-4">+ Add First Unit</Link>
+            <p>{t('no_units')}</p>
+            <Link href={`/condos/${condo.id}/units/new`} className="btn btn-primary mt-4">{t('add_first_unit')}</Link>
           </div>
         ) : (
           <div className="table-wrap">
             <table className="data">
               <thead>
                 <tr>
-                  <th>Block</th><th>Unit</th><th>Owner</th><th>Behavior</th><th>Rooms</th><th></th>
+                  <th>{t('col_block')}</th><th>{t('col_unit')}</th><th>{t('col_owner')}</th><th>{t('col_behavior')}</th><th>{t('col_rooms')}</th><th></th>
                 </tr>
               </thead>
               <tbody>
@@ -78,12 +80,12 @@ export default async function CondoDetailPage({
                       <td>{u.block || '—'}</td>
                       <td><Link href={`/units/${u.id}`} className="font-medium" style={{ color: '#2563eb' }}>{u.name}</Link></td>
                       <td className="text-gray-500 text-sm">{u.owner_name || '—'}</td>
-                      <td>{b ? <span className={`badge ${b.cls}`}>{b.label}</span> : '—'}</td>
-                      <td><span className="badge badge-blue">{roomCount} rooms</span></td>
+                      <td>{b ? <span className={`badge ${b.cls}`}>{t('behavior_' + u.owner_behavior)}</span> : '—'}</td>
+                      <td><span className="badge badge-blue">{roomCount} {t('rooms_suffix')}</span></td>
                       <td>
                         <div className="flex gap-2">
-                          <Link href={`/units/${u.id}`} className="btn btn-sm btn-secondary">View</Link>
-                          <Link href={`/units/${u.id}/edit`} className="btn btn-sm btn-secondary">Edit</Link>
+                          <Link href={`/units/${u.id}`} className="btn btn-sm btn-secondary">{t('view')}</Link>
+                          <Link href={`/units/${u.id}/edit`} className="btn btn-sm btn-secondary">{t('edit')}</Link>
                         </div>
                       </td>
                     </tr>
