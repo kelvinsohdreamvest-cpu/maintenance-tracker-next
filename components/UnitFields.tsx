@@ -14,15 +14,9 @@ export default async function UnitFields({ unit }: { unit?: Unit }) {
   const { t } = await getT();
   return (
     <>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <label className="label">{t('unit_no_req')}</label>
-          <input name="name" required defaultValue={unit?.name || ''} placeholder="e.g. A-01-01, No. 12" className="input" />
-        </div>
-        <div>
-          <label className="label">{t('block_phase')}</label>
-          <input name="block" defaultValue={unit?.block || ''} placeholder="e.g. Block A, Phase 1" className="input" />
-        </div>
+      <div>
+        <label className="label">{t('unit_no_req')}</label>
+        <input name="name" required defaultValue={unit?.name || ''} placeholder="e.g. A-01-01, No. 12" className="input" />
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
         <div>

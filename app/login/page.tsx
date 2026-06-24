@@ -1,6 +1,7 @@
-import Link from 'next/link';
 import { login } from './actions';
 import { getT } from '@/lib/t';
+
+export const dynamic = 'force-dynamic';
 
 export default async function LoginPage({
   searchParams,
@@ -31,9 +32,9 @@ export default async function LoginPage({
         </form>
 
         <div className="text-center mt-5 text-sm">
-          <Link href="/lang/zh" style={{ color: lang === 'zh' ? '#2563eb' : '#9ca3af', fontWeight: lang === 'zh' ? 600 : 400 }}>中文</Link>
+          <a href="/lang/zh" style={{ color: lang === 'zh' ? '#2563eb' : '#9ca3af', fontWeight: lang === 'zh' ? 600 : 400 }}>中文</a>
           <span className="text-gray-300 mx-1">|</span>
-          <Link href="/lang/en" style={{ color: lang === 'en' ? '#2563eb' : '#9ca3af', fontWeight: lang === 'en' ? 600 : 400 }}>EN</Link>
+          <a href="/lang/en" style={{ color: lang === 'en' ? '#2563eb' : '#9ca3af', fontWeight: lang === 'en' ? 600 : 400 }}>EN</a>
         </div>
       </div>
     </div>

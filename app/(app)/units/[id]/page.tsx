@@ -36,7 +36,7 @@ export default async function UnitDetailPage({
       <div className="flex items-center justify-between mb-5 flex-wrap gap-2">
         <div>
           <h1 className="text-2xl font-bold">
-            {unit.name}{unit.block && <span className="text-base text-gray-500 font-normal ml-2">{unit.block}</span>}
+            {unit.name}
           </h1>
           {(unit.owner_name || unit.owner_behavior) && (
             <div className="text-sm mt-1">

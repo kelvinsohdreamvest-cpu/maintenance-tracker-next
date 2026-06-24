@@ -2,6 +2,10 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import Nav from '@/components/Nav';
 
+// Render fresh every request so the language cookie is always respected
+// (prevents the cached/stale-language flicker on reload & navigation).
+export const dynamic = 'force-dynamic';
+
 export default async function AppLayout({
   children,
 }: {

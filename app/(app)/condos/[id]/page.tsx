@@ -30,9 +30,8 @@ export default async function CondoDetailPage({
     .from('units')
     .select('*, rooms(count)')
     .eq('condo_id', id)
-    .order('block')
     .order('name');
-  if (q) query = query.or(`name.ilike.%${q}%,block.ilike.%${q}%,owner_name.ilike.%${q}%`);
+  if (q) query = query.or(`name.ilike.%${q}%,owner_name.ilike.%${q}%`);
   const { data: units } = await query;
 
   return (
@@ -68,7 +67,7 @@ export default async function CondoDetailPage({
             <table className="data">
               <thead>
                 <tr>
-                  <th>{t('col_block')}</th><th>{t('col_unit')}</th><th>{t('col_owner')}</th><th>{t('col_behavior')}</th><th>{t('col_rooms')}</th><th></th>
+                  <th>{t('col_unit')}</th><th>{t('col_owner')}</th><th>{t('col_behavior')}</th><th>{t('col_rooms')}</th><th></th>
                 </tr>
               </thead>
               <tbody>
@@ -77,7 +76,6 @@ export default async function CondoDetailPage({
                   const b = u.owner_behavior ? BEHAVIOR[u.owner_behavior] : null;
                   return (
                     <tr key={u.id}>
-                      <td>{u.block || '—'}</td>
                       <td><Link href={`/units/${u.id}`} className="font-medium" style={{ color: '#2563eb' }}>{u.name}</Link></td>
                       <td className="text-gray-500 text-sm">{u.owner_name || '—'}</td>
                       <td>{b ? <span className={`badge ${b.cls}`}>{t('behavior_' + u.owner_behavior)}</span> : '—'}</td>

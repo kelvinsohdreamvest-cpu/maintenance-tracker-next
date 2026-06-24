@@ -15,20 +15,21 @@ export default async function Nav({ displayName, isAdmin }: Props) {
       style={{ background: '#1e3a5f', minHeight: 56 }}
     >
       <span className="font-bold text-[1.05rem] whitespace-nowrap mr-2">{t('brand')}</span>
-      <Link href="/" className="text-white/80 hover:text-white text-sm font-medium">{t('nav_dashboard')}</Link>
-      <Link href="/condos" className="text-white/80 hover:text-white text-sm font-medium">{t('nav_condos')}</Link>
-      <Link href="/activity" className="text-white/80 hover:text-white text-sm font-medium">{t('nav_activity')}</Link>
+      <Link href="/" prefetch={false} className="text-white/80 hover:text-white text-sm font-medium">{t('nav_dashboard')}</Link>
+      <Link href="/condos" prefetch={false} className="text-white/80 hover:text-white text-sm font-medium">{t('nav_condos')}</Link>
+      <Link href="/activity" prefetch={false} className="text-white/80 hover:text-white text-sm font-medium">{t('nav_activity')}</Link>
       {isAdmin && (
         <>
-          <Link href="/appliance-types" className="text-white/80 hover:text-white text-sm font-medium">{t('nav_appliance_types')}</Link>
-          <Link href="/users" className="text-white/80 hover:text-white text-sm font-medium">{t('nav_users')}</Link>
+          <Link href="/appliance-types" prefetch={false} className="text-white/80 hover:text-white text-sm font-medium">{t('nav_appliance_types')}</Link>
+          <Link href="/users" prefetch={false} className="text-white/80 hover:text-white text-sm font-medium">{t('nav_users')}</Link>
         </>
       )}
       <div className="ml-auto flex items-center gap-4 whitespace-nowrap">
         <span className="text-sm">
-          <Link href="/lang/zh" style={{ color: lang === 'zh' ? '#fff' : 'rgba(255,255,255,0.6)', fontWeight: lang === 'zh' ? 700 : 400 }}>中文</Link>
+          {/* Plain <a> = full page reload, so the language switch always takes effect immediately */}
+          <a href="/lang/zh" style={{ color: lang === 'zh' ? '#fff' : 'rgba(255,255,255,0.6)', fontWeight: lang === 'zh' ? 700 : 400 }}>中文</a>
           <span className="text-white/40 mx-1">|</span>
-          <Link href="/lang/en" style={{ color: lang === 'en' ? '#fff' : 'rgba(255,255,255,0.6)', fontWeight: lang === 'en' ? 700 : 400 }}>EN</Link>
+          <a href="/lang/en" style={{ color: lang === 'en' ? '#fff' : 'rgba(255,255,255,0.6)', fontWeight: lang === 'en' ? 700 : 400 }}>EN</a>
         </span>
         <Link href="/account/password" className="text-sm">👤 {displayName}</Link>
         <form action={logout}>
