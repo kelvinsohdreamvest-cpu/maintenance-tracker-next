@@ -108,7 +108,8 @@ create index if not exists service_records_appliance_id_idx on public.service_re
 create table if not exists public.attachments (
   id            bigint generated always as identity primary key,
   appliance_id  bigint not null references public.appliances(id) on delete cascade,
-  kind          text not null default 'Receipt',  -- 'Receipt' | 'Warranty Card'
+  service_record_id bigint references public.service_records(id) on delete cascade, -- set for service receipts; NULL for appliance-level docs
+  kind          text not null default 'Receipt',  -- 'Receipt' | 'Warranty Card' | 'Service Receipt'
   storage_path  text not null,                     -- path inside the 'attachments' bucket
   original_name text,
   mime_type     text,

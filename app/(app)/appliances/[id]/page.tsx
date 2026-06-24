@@ -35,6 +35,7 @@ export default async function ApplianceDetailPage({
     .from('attachments')
     .select('*')
     .eq('appliance_id', id)
+    .is('service_record_id', null)
     .order('id', { ascending: false });
 
   // Private bucket → generate short-lived signed URLs for display.

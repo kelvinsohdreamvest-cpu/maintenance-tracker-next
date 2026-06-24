@@ -34,6 +34,11 @@ export const DICT: Record<string, { en: string; zh: string }> = {
   total_condos: { en: 'Total Condos', zh: 'Condo 总数' },
   total_units: { en: 'Total Units', zh: 'Unit 总数' },
   total_appliances: { en: 'Total Appliances', zh: '电器总数' },
+  dash_recent: { en: 'Recent Service Records', zh: '最近保养记录' },
+  col_location: { en: 'Location', zh: '位置' },
+  col_appliance: { en: 'Appliance', zh: '电器' },
+  service_documents: { en: '📎 Service Receipts', zh: '📎 服务收据' },
+  no_service_docs: { en: 'No service receipts uploaded for this record yet.', zh: '这笔记录还没上传服务收据。' },
 
   condos: { en: 'Condos', zh: 'Condo' },
   add_condo: { en: '+ Add Condo', zh: '+ 新增 Condo' },
