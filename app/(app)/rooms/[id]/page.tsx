@@ -3,6 +3,8 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { getT } from '@/lib/t';
 import { effectiveNextDue, serviceStatus, type ServiceStatus } from '@/lib/serviceSchedule';
+import { parsePaging, pagerLabels } from '@/lib/paging';
+import TablePager from '@/components/TablePager';
 
 function statusBadge(status: ServiceStatus, t: (key: string) => string) {
   if (status === 'no-date') return <span className="badge badge-gray">{t('st_no_record')}</span>;
@@ -13,12 +15,16 @@ function statusBadge(status: ServiceStatus, t: (key: string) => string) {
 
 export default async function RoomDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ page?: string; perPage?: string }>;
 }) {
   const { id } = await params;
+  const sp = await searchParams;
   const supabase = await createClient();
   const { t } = await getT();
+  const { page, perPage, from, to } = parsePaging(sp);
 
   const { data: room } = await supabase
     .from('rooms')
@@ -28,11 +34,12 @@ export default async function RoomDetailPage({
   if (!room) redirect('/condos');
   const unit = room.units as { id: number; name: string } | null;
 
-  const { data: appliances } = await supabase
+  const { data: appliances, count } = await supabase
     .from('appliances')
-    .select('*, service_records(service_date, next_service_date)')
+    .select('*, service_records(service_date, next_service_date)', { count: 'exact' })
     .eq('room_id', id)
-    .order('type');
+    .order('type')
+    .range(from, to);
 
   const { data: typeRows } = await supabase
     .from('appliance_types')
@@ -76,9 +83,9 @@ export default async function RoomDetailPage({
 
       <div className="card !p-0">
         <div className="px-6 py-4 border-b border-gray-100">
-          <h2 className="font-semibold">{t('appliances_heading')} <span className="badge badge-blue">{rows.length}</span></h2>
+          <h2 className="font-semibold">{t('appliances_heading')} <span className="badge badge-blue">{count ?? 0}</span></h2>
         </div>
-        {rows.length === 0 ? (
+        {(count ?? 0) === 0 ? (
           <div className="text-center text-gray-500 py-12">
             <p>{t('no_appliances')}</p>
             <Link href={`/rooms/${room.id}/appliances/new`} className="btn btn-primary mt-4">{t('add_first_appliance')}</Link>
@@ -105,6 +112,7 @@ export default async function RoomDetailPage({
                 ))}
               </tbody>
             </table>
+            <TablePager total={count ?? 0} page={page} perPage={perPage} labels={pagerLabels(t)} />
           </div>
         )}
       </div>

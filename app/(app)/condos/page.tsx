@@ -1,22 +1,26 @@
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import { getT } from '@/lib/t';
+import { parsePaging, pagerLabels } from '@/lib/paging';
+import TablePager from '@/components/TablePager';
 
 export default async function CondosPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; page?: string; perPage?: string }>;
 }) {
-  const { q } = await searchParams;
+  const sp = await searchParams;
+  const q = sp.q;
   const supabase = await createClient();
   const { t } = await getT();
+  const { page, perPage, from, to } = parsePaging(sp);
 
   let query = supabase
     .from('condos')
-    .select('id, name, notes, units(count)')
+    .select('id, name, notes, units(count)', { count: 'exact' })
     .order('name');
   if (q) query = query.ilike('name', `%${q}%`);
-  const { data: condos } = await query;
+  const { data: condos, count } = await query.range(from, to);
 
   return (
     <div className="container-page">
@@ -69,6 +73,7 @@ export default async function CondosPage({
                 })}
               </tbody>
             </table>
+            <TablePager total={count ?? 0} page={page} perPage={perPage} labels={pagerLabels(t)} />
           </div>
         )}
       </div>

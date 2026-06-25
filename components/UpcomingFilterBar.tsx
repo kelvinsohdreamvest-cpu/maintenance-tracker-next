@@ -1,6 +1,6 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 
 type Current = { building: string; type: string; status: string; due: string };
 
@@ -28,14 +28,13 @@ export default function UpcomingFilterBar({
   };
 }) {
   const router = useRouter();
+  const sp = useSearchParams();
 
   const update = (key: keyof Current, value: string) => {
-    const next = { ...current, [key]: value };
-    const params = new URLSearchParams();
-    if (next.building) params.set('building', next.building);
-    if (next.type) params.set('type', next.type);
-    if (next.status) params.set('status', next.status);
-    if (next.due) params.set('due', next.due);
+    const params = new URLSearchParams(sp.toString());
+    if (value) params.set(key, value);
+    else params.delete(key);
+    params.delete('page'); // changing a filter goes back to the first page (perPage kept)
     const qs = params.toString();
     router.push('/service/upcoming' + (qs ? `?${qs}` : ''));
   };

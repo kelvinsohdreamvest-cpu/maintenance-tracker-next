@@ -1,19 +1,28 @@
 import { createClient } from '@/lib/supabase/server';
 import { requireAdmin } from '@/lib/requireAdmin';
 import { getT } from '@/lib/t';
+import { parsePaging, pagerLabels } from '@/lib/paging';
+import TablePager from '@/components/TablePager';
 import { addType, deleteType, updateInterval } from './actions';
 
 export default async function ApplianceTypesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; page?: string; perPage?: string }>;
 }) {
   await requireAdmin();
   const { t } = await getT();
-  const { error } = await searchParams;
+  const sp = await searchParams;
+  const { error } = sp;
   const supabase = await createClient();
+  const { page, perPage, from, to } = parsePaging(sp);
 
-  const { data: types } = await supabase.from('appliance_types').select('*').order('sort_order').order('name');
+  const { data: types, count } = await supabase
+    .from('appliance_types')
+    .select('*', { count: 'exact' })
+    .order('sort_order')
+    .order('name')
+    .range(from, to);
   // Exact per-type counts (a plain select('type') is capped at 1000 rows by PostgREST).
   const counts = new Map<string, number>();
   await Promise.all(
@@ -74,6 +83,7 @@ export default async function ApplianceTypesPage({
               })}
             </tbody>
           </table>
+          <TablePager total={count ?? 0} page={page} perPage={perPage} labels={pagerLabels(t)} />
         </div>
       </div>
       <p className="text-gray-400 text-xs mt-3">{t('type_note')}</p>

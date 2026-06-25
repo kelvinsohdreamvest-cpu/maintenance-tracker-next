@@ -4,15 +4,21 @@ import { createClient } from '@/lib/supabase/server';
 import { uploadAttachment, deleteAttachment } from '@/app/(app)/appliances/attachments-actions';
 import { deleteService } from '@/app/(app)/service/actions';
 import { getT } from '@/lib/t';
+import { parsePaging, pagerLabels } from '@/lib/paging';
+import TablePager from '@/components/TablePager';
 
 export default async function ApplianceDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ page?: string; perPage?: string }>;
 }) {
   const { id } = await params;
+  const sp = await searchParams;
   const supabase = await createClient();
   const { t } = await getT();
+  const { page, perPage, from, to } = parsePaging(sp);
 
   const { data: appliance } = await supabase
     .from('appliances')
@@ -25,11 +31,12 @@ export default async function ApplianceDetailPage({
   const unit = room?.units ?? null;
   const condo = unit?.condos ?? null;
 
-  const { data: records } = await supabase
+  const { data: records, count: recordCount } = await supabase
     .from('service_records')
-    .select('*')
+    .select('*', { count: 'exact' })
     .eq('appliance_id', id)
-    .order('service_date', { ascending: false });
+    .order('service_date', { ascending: false })
+    .range(from, to);
 
   const { data: attachments } = await supabase
     .from('attachments')
@@ -129,7 +136,7 @@ export default async function ApplianceDetailPage({
       {/* Service history */}
       <div className="card !p-0">
         <div className="px-6 py-4 border-b border-gray-100">
-          <h2 className="font-semibold">{t('service_history')} <span className="badge badge-blue">{records?.length ?? 0}</span></h2>
+          <h2 className="font-semibold">{t('service_history')} <span className="badge badge-blue">{recordCount ?? 0}</span></h2>
         </div>
         {!records || records.length === 0 ? (
           <div className="text-center text-gray-500 py-12">
@@ -161,6 +168,7 @@ export default async function ApplianceDetailPage({
                 ))}
               </tbody>
             </table>
+            <TablePager total={recordCount ?? 0} page={page} perPage={perPage} labels={pagerLabels(t)} />
           </div>
         )}
       </div>

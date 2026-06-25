@@ -2,15 +2,23 @@ import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import { requireAdmin } from '@/lib/requireAdmin';
 import { getT } from '@/lib/t';
+import { parsePaging, pagerLabels } from '@/lib/paging';
+import TablePager from '@/components/TablePager';
 
-export default async function UsersPage() {
+export default async function UsersPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string; perPage?: string }>;
+}) {
   await requireAdmin();
   const { t } = await getT();
   const supabase = await createClient();
-  const { data: users } = await supabase
+  const { page, perPage, from, to } = parsePaging(await searchParams);
+  const { data: users, count } = await supabase
     .from('profiles')
-    .select('id, username, full_name, role, active')
-    .order('username');
+    .select('id, username, full_name, role, active', { count: 'exact' })
+    .order('username')
+    .range(from, to);
 
   return (
     <div className="container-page">
@@ -34,6 +42,7 @@ export default async function UsersPage() {
               ))}
             </tbody>
           </table>
+          <TablePager total={count ?? 0} page={page} perPage={perPage} labels={pagerLabels(t)} />
         </div>
       </div>
     </div>

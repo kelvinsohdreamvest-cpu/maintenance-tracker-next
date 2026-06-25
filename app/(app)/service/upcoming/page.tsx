@@ -3,7 +3,9 @@ import { createClient } from '@/lib/supabase/server';
 import { getT } from '@/lib/t';
 import { getUpcoming } from '@/lib/upcoming';
 import type { ServiceStatus } from '@/lib/serviceSchedule';
+import { parsePaging, pagerLabels } from '@/lib/paging';
 import UpcomingFilterBar from '@/components/UpcomingFilterBar';
+import TablePager from '@/components/TablePager';
 
 const dueColor = (status: string) =>
   status === 'overdue' ? 'badge-red' : status === 'due-soon' ? 'badge-yellow' : 'badge-green';
@@ -11,23 +13,26 @@ const dueColor = (status: string) =>
 export default async function UpcomingServicePage({
   searchParams,
 }: {
-  searchParams: Promise<{ building?: string; type?: string; status?: string; due?: string }>;
+  searchParams: Promise<{ building?: string; type?: string; status?: string; due?: string; page?: string; perPage?: string }>;
 }) {
   const sp = await searchParams;
   const { t } = await getT();
   const supabase = await createClient();
+  const { page, perPage, from, to } = parsePaging(sp);
 
   const status = (['overdue', 'due-soon', 'ok'].includes(sp.status || '') ? sp.status : undefined) as
     | ServiceStatus
     | undefined;
   const dueWithinDays = sp.due && /^\d+$/.test(sp.due) ? parseInt(sp.due, 10) : undefined;
 
-  const rows = await getUpcoming({
+  const allRows = await getUpcoming({
     building: sp.building || undefined,
     type: sp.type || undefined,
     status,
     dueWithinDays,
   });
+  const total = allRows.length;
+  const rows = allRows.slice(from, to + 1);
 
   const [{ data: condos }, { data: types }] = await Promise.all([
     supabase.from('condos').select('name').order('name'),
@@ -67,9 +72,9 @@ export default async function UpcomingServicePage({
 
       <div className="card !p-0">
         <div className="px-6 py-4 border-b border-gray-100">
-          <h2 className="font-semibold">{rows.length} {t('items_suffix')}</h2>
+          <h2 className="font-semibold">{total} {t('items_suffix')}</h2>
         </div>
-        {rows.length === 0 ? (
+        {total === 0 ? (
           <div className="text-center text-gray-500 py-10">{t('no_upcoming')}</div>
         ) : (
           <div className="table-wrap">
@@ -99,6 +104,7 @@ export default async function UpcomingServicePage({
                 ))}
               </tbody>
             </table>
+            <TablePager total={total} page={page} perPage={perPage} labels={pagerLabels(t)} />
           </div>
         )}
       </div>

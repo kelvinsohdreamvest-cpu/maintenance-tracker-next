@@ -3,15 +3,21 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { deleteRoom } from '@/app/(app)/rooms/actions';
 import { getT } from '@/lib/t';
+import { parsePaging, pagerLabels } from '@/lib/paging';
+import TablePager from '@/components/TablePager';
 
 export default async function UnitDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ page?: string; perPage?: string }>;
 }) {
   const { id } = await params;
+  const sp = await searchParams;
   const supabase = await createClient();
   const { t } = await getT();
+  const { page, perPage, from, to } = parsePaging(sp);
 
   const { data: unit } = await supabase
     .from('units')
@@ -21,11 +27,12 @@ export default async function UnitDetailPage({
   if (!unit) redirect('/condos');
   const condo = unit.condos as { id: number; name: string } | null;
 
-  const { data: rooms } = await supabase
+  const { data: rooms, count } = await supabase
     .from('rooms')
-    .select('*, appliances(count)')
+    .select('*, appliances(count)', { count: 'exact' })
     .eq('unit_id', id)
-    .order('name');
+    .order('name')
+    .range(from, to);
 
   return (
     <div className="container-page">
@@ -59,7 +66,7 @@ export default async function UnitDetailPage({
 
       <div className="card !p-0">
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-          <h2 className="font-semibold">{t('rooms_heading')} <span className="badge badge-blue">{rooms?.length ?? 0}</span></h2>
+          <h2 className="font-semibold">{t('rooms_heading')} <span className="badge badge-blue">{count ?? 0}</span></h2>
           <Link href={`/units/${unit.id}/rooms/new`} className="btn btn-sm btn-primary">{t('add_room')}</Link>
         </div>
         {!rooms || rooms.length === 0 ? (
@@ -93,6 +100,7 @@ export default async function UnitDetailPage({
                 })}
               </tbody>
             </table>
+            <TablePager total={count ?? 0} page={page} perPage={perPage} labels={pagerLabels(t)} />
           </div>
         )}
       </div>

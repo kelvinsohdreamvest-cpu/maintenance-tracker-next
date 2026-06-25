@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { getT } from '@/lib/t';
+import { parsePaging, pagerLabels } from '@/lib/paging';
+import TablePager from '@/components/TablePager';
 
 const BEHAVIOR: Record<string, { cls: string }> = {
   Casual: { cls: 'badge-blue' },
@@ -16,23 +18,25 @@ export default async function CondoDetailPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; page?: string; perPage?: string }>;
 }) {
   const { id } = await params;
-  const { q } = await searchParams;
+  const sp = await searchParams;
+  const q = sp.q;
   const supabase = await createClient();
   const { t } = await getT();
+  const { page, perPage, from, to } = parsePaging(sp);
 
   const { data: condo } = await supabase.from('condos').select('*').eq('id', id).single();
   if (!condo) redirect('/condos');
 
   let query = supabase
     .from('units')
-    .select('*, rooms(count)')
+    .select('*, rooms(count)', { count: 'exact' })
     .eq('condo_id', id)
     .order('name');
   if (q) query = query.or(`name.ilike.%${q}%,owner_name.ilike.%${q}%`);
-  const { data: units } = await query;
+  const { data: units, count } = await query.range(from, to);
 
   return (
     <div className="container-page">
@@ -91,6 +95,7 @@ export default async function CondoDetailPage({
                 })}
               </tbody>
             </table>
+            <TablePager total={count ?? 0} page={page} perPage={perPage} labels={pagerLabels(t)} />
           </div>
         )}
       </div>

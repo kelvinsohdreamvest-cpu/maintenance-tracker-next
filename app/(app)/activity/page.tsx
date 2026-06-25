@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import { getT } from '@/lib/t';
+import { parsePaging, pagerLabels } from '@/lib/paging';
+import TablePager from '@/components/TablePager';
 
 function actionBadge(a: string, t: (key: string) => string) {
   if (a === 'created') return <span className="badge badge-green">{t('act_created')}</span>;
@@ -12,19 +14,20 @@ function actionBadge(a: string, t: (key: string) => string) {
 export default async function ActivityPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; page?: string; perPage?: string }>;
 }) {
-  const { q } = await searchParams;
+  const sp = await searchParams;
+  const q = sp.q;
   const { t } = await getT();
   const supabase = await createClient();
+  const { page, perPage, from, to } = parsePaging(sp);
 
   let query = supabase
     .from('audit_log')
-    .select('*')
-    .order('id', { ascending: false })
-    .limit(300);
+    .select('*', { count: 'exact' })
+    .order('id', { ascending: false });
   if (q) query = query.or(`username.ilike.%${q}%,entity_type.ilike.%${q}%,entity_name.ilike.%${q}%,action.ilike.%${q}%`);
-  const { data: logs } = await query;
+  const { data: logs, count } = await query.range(from, to);
 
   return (
     <div className="container-page">
@@ -56,6 +59,7 @@ export default async function ActivityPage({
                 ))}
               </tbody>
             </table>
+            <TablePager total={count ?? 0} page={page} perPage={perPage} labels={pagerLabels(t)} />
           </div>
         )}
       </div>
