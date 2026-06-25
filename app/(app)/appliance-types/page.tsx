@@ -3,7 +3,8 @@ import { requireAdmin } from '@/lib/requireAdmin';
 import { getT } from '@/lib/t';
 import { parsePaging, pagerLabels } from '@/lib/paging';
 import TablePager from '@/components/TablePager';
-import { addType, deleteType, updateInterval } from './actions';
+import EditApplianceTypeDialog from '@/components/EditApplianceTypeDialog';
+import { addType, deleteType } from './actions';
 
 export default async function ApplianceTypesPage({
   searchParams,
@@ -35,6 +36,16 @@ export default async function ApplianceTypesPage({
     })
   );
 
+  const editLabels = {
+    edit: t('edit'),
+    title: t('edit_type_title'),
+    nameLabel: t('col_type'),
+    intervalLabel: t('col_default_interval'),
+    days: t('days_suffix'),
+    save: t('save_btn'),
+    cancel: t('cancel'),
+  };
+
   return (
     <div className="container-page" style={{ maxWidth: 760 }}>
       <h1 className="text-2xl font-bold mb-5">{t('appliance_types')}</h1>
@@ -59,24 +70,19 @@ export default async function ApplianceTypesPage({
                   <tr key={ty.id}>
                     <td className="font-medium">{ty.name}</td>
                     <td>{n > 0 ? <span className="badge badge-blue">{n} {t('appliances_suffix')}</span> : <span className="text-gray-400">—</span>}</td>
-                    <td>
-                      <form action={updateInterval.bind(null, ty.id, ty.name)} className="flex items-center gap-2">
-                        <input
-                          type="number"
-                          name="days"
-                          min="0"
-                          defaultValue={ty.default_interval_days ?? 365}
-                          className="input"
-                          style={{ width: 90 }}
-                        />
-                        <span className="text-gray-400 text-xs">{t('days_suffix')}</span>
-                        <button className="btn btn-sm btn-secondary">{t('save_btn')}</button>
-                      </form>
-                    </td>
+                    <td>{ty.default_interval_days ?? 365} {t('days_suffix')}</td>
                     <td className="text-right">
-                      <form action={deleteType.bind(null, ty.id, ty.name)} className="inline">
-                        <button className="btn btn-sm btn-danger">{t('delete')}</button>
-                      </form>
+                      <div className="flex gap-2 justify-end">
+                        <EditApplianceTypeDialog
+                          id={ty.id}
+                          name={ty.name}
+                          intervalDays={ty.default_interval_days ?? 365}
+                          labels={editLabels}
+                        />
+                        <form action={deleteType.bind(null, ty.id, ty.name)} className="inline">
+                          <button className="btn btn-sm btn-danger">{t('delete')}</button>
+                        </form>
+                      </div>
                     </td>
                   </tr>
                 );

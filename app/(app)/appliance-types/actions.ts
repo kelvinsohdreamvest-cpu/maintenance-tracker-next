@@ -22,14 +22,33 @@ export async function addType(formData: FormData) {
   redirect('/appliance-types');
 }
 
-export async function updateInterval(id: number, name: string, formData: FormData) {
+export async function updateType(id: number, formData: FormData) {
   await requireAdmin();
+  const name = String(formData.get('name') || '').trim();
   const days = parseInt(String(formData.get('days') || ''), 10);
-  if (!Number.isFinite(days) || days < 0) redirect('/appliance-types');
+  if (!name || !Number.isFinite(days) || days < 0) redirect('/appliance-types');
 
   const supabase = await createClient();
-  await supabase.from('appliance_types').update({ default_interval_days: days }).eq('id', id);
-  await audit('edited', 'appliance type', name, `Default service interval set to ${days} days`);
+  const { data: current } = await supabase.from('appliance_types').select('name').eq('id', id).single();
+  const oldName = current?.name;
+
+  // Name must stay unique (case-insensitive), ignoring this row.
+  const { data: clash } = await supabase
+    .from('appliance_types')
+    .select('id')
+    .ilike('name', name)
+    .neq('id', id)
+    .maybeSingle();
+  if (clash) redirect('/appliance-types?error=exists');
+
+  await supabase.from('appliance_types').update({ name, default_interval_days: days }).eq('id', id);
+
+  // Appliances store the type as text — propagate a rename so they follow along.
+  if (oldName && oldName !== name) {
+    await supabase.from('appliances').update({ type: name }).eq('type', oldName);
+  }
+
+  await audit('edited', 'appliance type', name, `Updated (interval ${days}d)${oldName && oldName !== name ? `, renamed from ${oldName}` : ''}`);
   revalidatePath('/appliance-types');
   redirect('/appliance-types');
 }

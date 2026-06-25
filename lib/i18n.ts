@@ -39,6 +39,7 @@ export const DICT: Record<string, { en: string; zh: string }> = {
   dash_upcoming: { en: 'Upcoming Service', zh: '即将保养' },
   no_upcoming: { en: 'Nothing upcoming.', zh: '暂无即将保养的项目。' },
   view_all: { en: 'View all', zh: '查看全部' },
+  edit_type_title: { en: 'Edit Appliance Type', zh: '编辑电器类型' },
   per_page: { en: 'Per page', zh: '每页' },
   page_of: { en: 'of', zh: '共' },
   page_prev: { en: 'Prev', zh: '上一页' },
