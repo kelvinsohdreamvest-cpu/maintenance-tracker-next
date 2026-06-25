@@ -123,6 +123,7 @@ create table if not exists public.appliance_types (
   id          bigint generated always as identity primary key,
   name        text not null unique,
   sort_order  int not null default 0,
+  default_interval_days int not null default 365,  -- auto next-service offset
   created_at  timestamptz not null default now()
 );
 
