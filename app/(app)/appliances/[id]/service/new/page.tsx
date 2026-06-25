@@ -20,6 +20,13 @@ export default async function NewServicePage({
   const today = new Date().toISOString().slice(0, 10);
   const { t } = await getT();
 
+  const { data: at } = await supabase
+    .from('appliance_types')
+    .select('default_interval_days')
+    .eq('name', appliance.type)
+    .maybeSingle();
+  const intervalDays = at?.default_interval_days ?? 0;
+
   return (
     <div className="container-page" style={{ maxWidth: 620 }}>
       <div className="text-sm text-gray-500 mb-2">
@@ -29,7 +36,7 @@ export default async function NewServicePage({
       <div className="card">
         {error && <div className="bg-red-100 text-red-600 border border-red-200 rounded-lg px-3 py-2 text-sm mb-4">{t('err_service_date')}</div>}
         <form action={createService.bind(null, appliance.id)}>
-          <ServiceFields today={today} />
+          <ServiceFields today={today} intervalDays={intervalDays} />
           <div className="flex gap-3 mt-5">
             <button type="submit" className="btn btn-primary">{t('save_record')}</button>
             <Link href={`/appliances/${appliance.id}`} className="btn btn-secondary">{t('cancel')}</Link>

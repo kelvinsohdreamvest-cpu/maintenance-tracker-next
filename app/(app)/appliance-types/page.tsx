@@ -1,7 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { requireAdmin } from '@/lib/requireAdmin';
 import { getT } from '@/lib/t';
-import { addType, deleteType } from './actions';
+import { addType, deleteType, updateInterval } from './actions';
 
 export default async function ApplianceTypesPage({
   searchParams,
@@ -14,9 +14,17 @@ export default async function ApplianceTypesPage({
   const supabase = await createClient();
 
   const { data: types } = await supabase.from('appliance_types').select('*').order('sort_order').order('name');
-  const { data: appliances } = await supabase.from('appliances').select('type');
+  // Exact per-type counts (a plain select('type') is capped at 1000 rows by PostgREST).
   const counts = new Map<string, number>();
-  (appliances || []).forEach((a) => counts.set(a.type, (counts.get(a.type) || 0) + 1));
+  await Promise.all(
+    (types || []).map(async (ty) => {
+      const { count } = await supabase
+        .from('appliances')
+        .select('*', { count: 'exact', head: true })
+        .eq('type', ty.name);
+      counts.set(ty.name, count || 0);
+    })
+  );
 
   return (
     <div className="container-page" style={{ maxWidth: 760 }}>
@@ -34,7 +42,7 @@ export default async function ApplianceTypesPage({
       <div className="card !p-0">
         <div className="table-wrap">
           <table className="data">
-            <thead><tr><th>{t('col_type')}</th><th>{t('in_use')}</th><th></th></tr></thead>
+            <thead><tr><th>{t('col_type')}</th><th>{t('in_use')}</th><th>{t('col_default_interval')}</th><th></th></tr></thead>
             <tbody>
               {(types || []).map((ty) => {
                 const n = counts.get(ty.name) || 0;
@@ -42,6 +50,20 @@ export default async function ApplianceTypesPage({
                   <tr key={ty.id}>
                     <td className="font-medium">{ty.name}</td>
                     <td>{n > 0 ? <span className="badge badge-blue">{n} {t('appliances_suffix')}</span> : <span className="text-gray-400">—</span>}</td>
+                    <td>
+                      <form action={updateInterval.bind(null, ty.id, ty.name)} className="flex items-center gap-2">
+                        <input
+                          type="number"
+                          name="days"
+                          min="0"
+                          defaultValue={ty.default_interval_days ?? 365}
+                          className="input"
+                          style={{ width: 90 }}
+                        />
+                        <span className="text-gray-400 text-xs">{t('days_suffix')}</span>
+                        <button className="btn btn-sm btn-secondary">{t('save_btn')}</button>
+                      </form>
+                    </td>
                     <td className="text-right">
                       <form action={deleteType.bind(null, ty.id, ty.name)} className="inline">
                         <button className="btn btn-sm btn-danger">{t('delete')}</button>
@@ -55,6 +77,7 @@ export default async function ApplianceTypesPage({
         </div>
       </div>
       <p className="text-gray-400 text-xs mt-3">{t('type_note')}</p>
+      <p className="text-gray-400 text-xs mt-1">{t('interval_note')}</p>
     </div>
   );
 }

@@ -26,6 +26,13 @@ export default async function EditServicePage({
   const today = new Date().toISOString().slice(0, 10);
   const { t } = await getT();
 
+  const { data: at } = await supabase
+    .from('appliance_types')
+    .select('default_interval_days')
+    .eq('name', appliance?.type ?? '')
+    .maybeSingle();
+  const intervalDays = at?.default_interval_days ?? 0;
+
   // Service receipts attached to this record.
   const { data: docs } = await supabase
     .from('attachments')
@@ -47,7 +54,7 @@ export default async function EditServicePage({
       <div className="card">
         {error && <div className="bg-red-100 text-red-600 border border-red-200 rounded-lg px-3 py-2 text-sm mb-4">{t('err_service_date')}</div>}
         <form action={updateService.bind(null, record.id, record.appliance_id)}>
-          <ServiceFields record={record} today={today} />
+          <ServiceFields record={record} today={today} intervalDays={intervalDays} />
           <div className="flex gap-3 mt-5">
             <button type="submit" className="btn btn-primary">{t('save_changes')}</button>
             <Link href={`/appliances/${appliance?.id}`} className="btn btn-secondary">{t('cancel')}</Link>

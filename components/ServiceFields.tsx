@@ -1,4 +1,5 @@
 import { getT } from '@/lib/t';
+import ServiceDateFields from './ServiceDateFields';
 
 type Record = {
   service_date?: string;
@@ -10,20 +11,27 @@ type Record = {
   notes?: string | null;
 };
 
-export default async function ServiceFields({ record, today }: { record?: Record; today: string }) {
+export default async function ServiceFields({
+  record,
+  today,
+  intervalDays = 0,
+}: {
+  record?: Record;
+  today: string;
+  intervalDays?: number;
+}) {
   const { t } = await getT();
   return (
     <>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <label className="label">{t('service_date_req')}</label>
-          <input type="date" name="service_date" required defaultValue={record?.service_date || today} className="input" />
-        </div>
-        <div>
-          <label className="label">{t('next_service_date')}</label>
-          <input type="date" name="next_service_date" defaultValue={record?.next_service_date || ''} className="input" />
-        </div>
-      </div>
+      <ServiceDateFields
+        today={today}
+        intervalDays={intervalDays}
+        initialServiceDate={record?.service_date}
+        initialNextDate={record?.next_service_date || undefined}
+        serviceLabel={t('service_date_req')}
+        nextLabel={t('next_service_date')}
+        hint={intervalDays > 0 ? t('next_auto_hint').replace('{days}', String(intervalDays)) : undefined}
+      />
       <div className="mt-4">
         <label className="label">{t('issue_label')}</label>
         <textarea name="issue" rows={2} defaultValue={record?.issue || ''} placeholder={t('ph_issue')} className="input" />

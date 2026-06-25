@@ -22,6 +22,18 @@ export async function addType(formData: FormData) {
   redirect('/appliance-types');
 }
 
+export async function updateInterval(id: number, name: string, formData: FormData) {
+  await requireAdmin();
+  const days = parseInt(String(formData.get('days') || ''), 10);
+  if (!Number.isFinite(days) || days < 0) redirect('/appliance-types');
+
+  const supabase = await createClient();
+  await supabase.from('appliance_types').update({ default_interval_days: days }).eq('id', id);
+  await audit('edited', 'appliance type', name, `Default service interval set to ${days} days`);
+  revalidatePath('/appliance-types');
+  redirect('/appliance-types');
+}
+
 export async function deleteType(id: number, name: string) {
   await requireAdmin();
   const supabase = await createClient();

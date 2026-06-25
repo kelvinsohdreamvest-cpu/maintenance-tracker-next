@@ -17,6 +17,7 @@ export default async function Nav({ displayName, isAdmin }: Props) {
       <span className="font-bold text-[1.05rem] whitespace-nowrap mr-2">{t('brand')}</span>
       <Link href="/" prefetch={false} className="text-white/80 hover:text-white text-sm font-medium">{t('nav_dashboard')}</Link>
       <Link href="/condos" prefetch={false} className="text-white/80 hover:text-white text-sm font-medium">{t('nav_condos')}</Link>
+      <Link href="/service/upcoming" prefetch={false} className="text-white/80 hover:text-white text-sm font-medium">{t('nav_upcoming')}</Link>
       <Link href="/activity" prefetch={false} className="text-white/80 hover:text-white text-sm font-medium">{t('nav_activity')}</Link>
       {isAdmin && (
         <>

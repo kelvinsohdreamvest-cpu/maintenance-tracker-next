@@ -2,13 +2,12 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { getT } from '@/lib/t';
+import { effectiveNextDue, serviceStatus, type ServiceStatus } from '@/lib/serviceSchedule';
 
-function statusBadge(last: string | null, next: string | null, t: (key: string) => string) {
-  const today = new Date().toISOString().slice(0, 10);
-  const soon = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
-  if (!last) return <span className="badge badge-gray">{t('st_no_record')}</span>;
-  if (next && next < today) return <span className="badge badge-red">{t('st_overdue')}</span>;
-  if (next && next <= soon) return <span className="badge badge-yellow">{t('st_due_soon')}</span>;
+function statusBadge(status: ServiceStatus, t: (key: string) => string) {
+  if (status === 'no-date') return <span className="badge badge-gray">{t('st_no_record')}</span>;
+  if (status === 'overdue') return <span className="badge badge-red">{t('st_overdue')}</span>;
+  if (status === 'due-soon') return <span className="badge badge-yellow">{t('st_due_soon')}</span>;
   return <span className="badge badge-green">{t('st_ok')}</span>;
 }
 
@@ -35,11 +34,21 @@ export default async function RoomDetailPage({
     .eq('room_id', id)
     .order('type');
 
+  const { data: typeRows } = await supabase
+    .from('appliance_types')
+    .select('name, default_interval_days');
+  const intervalByType = new Map((typeRows || []).map((r) => [r.name, r.default_interval_days as number]));
+  const today = new Date().toISOString().slice(0, 10);
+
   const rows = (appliances || []).map((a) => {
     const recs = (a.service_records as { service_date: string; next_service_date: string | null }[]) || [];
-    const last = recs.map((r) => r.service_date).sort().at(-1) ?? null;
-    const next = recs.map((r) => r.next_service_date).filter(Boolean).sort().at(-1) ?? null;
-    return { ...a, last, next };
+    const due = effectiveNextDue({
+      purchasedDate: a.purchased_date,
+      createdAt: a.created_at,
+      records: recs,
+      intervalDays: intervalByType.get(a.type) ?? 365,
+    });
+    return { ...a, last: due.lastService, next: due.nextDue, status: serviceStatus(due.nextDue, today) };
   });
 
   return (
@@ -84,7 +93,7 @@ export default async function RoomDetailPage({
                     <td className="font-medium">{a.type}</td>
                     <td className="text-gray-500 text-sm">{[a.brand, a.model].filter(Boolean).join(' ') || '—'}</td>
                     <td>{a.last || '—'}</td>
-                    <td>{statusBadge(a.last, a.next, t)} {a.next || ''}</td>
+                    <td>{statusBadge(a.status, t)} {a.next || ''}</td>
                     <td>
                       <div className="flex gap-2">
                         <Link href={`/appliances/${a.id}`} className="btn btn-sm btn-secondary">{t('history')}</Link>

@@ -1,6 +1,9 @@
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import { getT } from '@/lib/t';
+import { getUpcoming } from '@/lib/upcoming';
+
+const UPCOMING_PREVIEW = 10;
 
 export default async function DashboardPage() {
   const supabase = await createClient();
@@ -26,6 +29,14 @@ export default async function DashboardPage() {
     .order('id', { ascending: false })
     .limit(10);
 
+  // Upcoming service: full list (computed) — show the soonest few here, link to all.
+  const allUpcoming = await getUpcoming();
+  const upcomingTotal = allUpcoming.length;
+  const upcoming = allUpcoming.slice(0, UPCOMING_PREVIEW);
+
+  const dueColor = (status: string) =>
+    status === 'overdue' ? 'badge-red' : status === 'due-soon' ? 'badge-yellow' : 'badge-green';
+
   return (
     <div className="container-page">
       <div className="flex items-center justify-between mb-6">
@@ -40,6 +51,54 @@ export default async function DashboardPage() {
             <div className="text-sm text-gray-500 mt-1">{s.label}</div>
           </div>
         ))}
+      </div>
+
+      <div className="card !p-0">
+        <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between gap-2">
+          <h2 className="font-semibold">{t('dash_upcoming')} <span className="badge badge-blue">{upcomingTotal}</span></h2>
+          {upcomingTotal > 0 && (
+            <Link href="/service/upcoming" className="btn btn-sm btn-secondary">{t('view_all')}</Link>
+          )}
+        </div>
+        {upcoming.length === 0 ? (
+          <div className="text-center text-gray-500 py-10">{t('no_upcoming')}</div>
+        ) : (
+          <div className="table-wrap">
+            <table className="data">
+              <thead>
+                <tr>
+                  <th>{t('col_location')}</th>
+                  <th>{t('col_appliance')}</th>
+                  <th>{t('col_last_service')}</th>
+                  <th>{t('col_issue')}</th>
+                  <th>{t('col_next_service')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {upcoming.map((r) => (
+                  <tr key={r.id}>
+                    <td className="text-gray-500 text-sm">{r.location}</td>
+                    <td>
+                      <Link href={`/appliances/${r.id}`} className="font-medium" style={{ color: '#2563eb' }}>{r.type}</Link>
+                    </td>
+                    <td className="whitespace-nowrap text-gray-600">{r.lastService || '—'}</td>
+                    <td className="text-gray-600 text-sm">{r.issue || '—'}</td>
+                    <td className="whitespace-nowrap">
+                      <span className={`badge ${dueColor(r.status)}`}>{r.nextDue}</span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        {upcomingTotal > UPCOMING_PREVIEW && (
+          <div className="px-6 py-3 border-t border-gray-100 text-center">
+            <Link href="/service/upcoming" style={{ color: '#2563eb' }} className="text-sm font-medium">
+              {t('view_all')} ({upcomingTotal}) →
+            </Link>
+          </div>
+        )}
       </div>
 
       <div className="card !p-0">
