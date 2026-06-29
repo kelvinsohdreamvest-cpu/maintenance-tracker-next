@@ -34,6 +34,15 @@ export default async function UpcomingServicePage({
   const total = allRows.length;
   const rows = allRows.slice(from, to + 1);
 
+  // CSV export link carries the current filters (but not pagination).
+  const exportParams = new URLSearchParams();
+  if (sp.building) exportParams.set('building', sp.building);
+  if (sp.type) exportParams.set('type', sp.type);
+  if (sp.status) exportParams.set('status', sp.status);
+  if (sp.due) exportParams.set('due', sp.due);
+  const exportQs = exportParams.toString();
+  const exportHref = '/service/upcoming/export' + (exportQs ? `?${exportQs}` : '');
+
   const [{ data: condos }, { data: types }] = await Promise.all([
     supabase.from('condos').select('name').order('name'),
     supabase.from('appliance_types').select('name').order('sort_order'),
@@ -43,7 +52,10 @@ export default async function UpcomingServicePage({
     <div className="container-page">
       <div className="flex items-center justify-between mb-5 flex-wrap gap-2">
         <h1 className="text-2xl font-bold">{t('dash_upcoming')}</h1>
-        <Link href="/" className="btn btn-secondary">{t('nav_dashboard')}</Link>
+        <div className="flex gap-2">
+          <a href={exportHref} className="btn btn-secondary">⬇ {t('download_csv')}</a>
+          <Link href="/" className="btn btn-secondary">{t('nav_dashboard')}</Link>
+        </div>
       </div>
 
       <UpcomingFilterBar
