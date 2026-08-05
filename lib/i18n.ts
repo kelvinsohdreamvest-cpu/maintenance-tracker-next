@@ -22,6 +22,10 @@ export const DICT: Record<string, { en: string; zh: string }> = {
   nav_appliance_types: { en: 'Appliance Types', zh: '电器类型' },
   nav_appliances: { en: 'Appliances', zh: '电器' },
   nav_upcoming: { en: 'Upcoming', zh: '即将保养' },
+  nav_history: { en: 'History', zh: '维修历史' },
+  hist_title: { en: 'Maintenance History', zh: '维修历史' },
+  filter_from: { en: 'From', zh: '从' },
+  filter_to: { en: 'To', zh: '到' },
   nav_users: { en: 'Users', zh: '用户' },
   logout: { en: 'Logout', zh: '登出' },
 

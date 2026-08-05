@@ -102,8 +102,9 @@ export default async function DashboardPage() {
       </div>
 
       <div className="card !p-0">
-        <div className="px-6 py-4 border-b border-gray-100">
+        <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between gap-2">
           <h2 className="font-semibold">{t('dash_recent')}</h2>
+          <Link href="/history" className="btn btn-sm btn-secondary">{t('view_all')}</Link>
         </div>
         {!recent || recent.length === 0 ? (
           <div className="text-center text-gray-500 py-10">{t('no_service_records')}</div>
