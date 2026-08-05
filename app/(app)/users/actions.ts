@@ -19,12 +19,13 @@ export async function createUser(formData: FormData) {
     email,
     password,
     email_confirm: true,
-    user_metadata: { full_name, username: email.split('@')[0], role },
+    user_metadata: { full_name, username: email, role },
   });
   if (error) redirect('/users/new?error=exists');
 
   // Ensure the profile reflects the chosen role/name (trigger already created the row).
-  await admin.from('profiles').update({ role, full_name, username: email.split('@')[0] }).eq('id', data.user.id);
+  // Store the full email as username so nothing shows a truncated identity.
+  await admin.from('profiles').update({ role, full_name, username: email }).eq('id', data.user.id);
   await audit('created', 'user', email, `New ${role} account`);
   revalidatePath('/users');
   redirect('/users');

@@ -25,9 +25,10 @@ export default async function NewUserPage({
           <div className="mb-4">
             <label className="label">{t('email_req')}</label>
             <input type="email" name="email" required placeholder="e.g. jenny@company.com" className="input" />
+            <p className="text-gray-400 text-xs mt-1">{t('email_login_hint')}</p>
           </div>
           <div className="mb-4">
-            <label className="label">{t('full_name')}</label>
+            <label className="label">{t('full_name')} <span className="text-gray-400 font-normal">({t('optional')})</span></label>
             <input name="full_name" placeholder="e.g. Jenny Lee" className="input" />
           </div>
           <div className="mb-4">

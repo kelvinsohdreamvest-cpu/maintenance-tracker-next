@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { requireAdmin } from '@/lib/requireAdmin';
 import { getT } from '@/lib/t';
 import { updateUser } from '../../actions';
@@ -16,6 +17,9 @@ export default async function EditUserPage({
   const supabase = await createClient();
   const { data: u } = await supabase.from('profiles').select('*').eq('id', id).single();
   if (!u) redirect('/users');
+  const admin = createAdminClient();
+  const { data: authUser } = await admin.auth.admin.getUserById(id);
+  const email = authUser?.user?.email || u.username || '';
 
   return (
     <div className="container-page" style={{ maxWidth: 560 }}>
@@ -26,8 +30,9 @@ export default async function EditUserPage({
       <div className="card">
         <form action={updateUser.bind(null, u.id)}>
           <div className="mb-4">
-            <label className="label">{t('col_username')}</label>
-            <input value={u.username || ''} disabled className="input" style={{ background: '#f3f4f6', color: '#6b7280' }} />
+            <label className="label">{t('email')}</label>
+            <input value={email} disabled className="input" style={{ background: '#f3f4f6', color: '#6b7280' }} />
+            <p className="text-gray-400 text-xs mt-1">{t('email_login_hint')}</p>
           </div>
           <div className="mb-4">
             <label className="label">{t('full_name')}</label>

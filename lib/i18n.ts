@@ -40,6 +40,8 @@ export const DICT: Record<string, { en: string; zh: string }> = {
   no_upcoming: { en: 'Nothing upcoming.', zh: '暂无即将保养的项目。' },
   view_all: { en: 'View all', zh: '查看全部' },
   download_csv: { en: 'Download CSV', zh: '导出 CSV' },
+  email_login_hint: { en: 'Used to log in.', zh: '用于登入。' },
+  optional: { en: 'optional', zh: '选填' },
   edit_type_title: { en: 'Edit Appliance Type', zh: '编辑电器类型' },
   per_page: { en: 'Per page', zh: '每页' },
   page_of: { en: 'of', zh: '共' },
