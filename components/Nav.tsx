@@ -16,15 +16,15 @@ export default async function Nav({ displayName, isAdmin }: Props) {
     >
       <span className="font-bold text-[1.05rem] whitespace-nowrap mr-2">{t('brand')}</span>
       <Link href="/" prefetch={false} className="text-white/80 hover:text-white text-sm font-medium">{t('nav_dashboard')}</Link>
-      <Link href="/condos" prefetch={false} className="text-white/80 hover:text-white text-sm font-medium">{t('nav_condos')}</Link>
       <Link href="/service/upcoming" prefetch={false} className="text-white/80 hover:text-white text-sm font-medium">{t('nav_upcoming')}</Link>
-      <Link href="/activity" prefetch={false} className="text-white/80 hover:text-white text-sm font-medium">{t('nav_activity')}</Link>
+      <Link href="/condos" prefetch={false} className="text-white/80 hover:text-white text-sm font-medium">{t('nav_condos')}</Link>
       {isAdmin && (
         <>
-          <Link href="/appliance-types" prefetch={false} className="text-white/80 hover:text-white text-sm font-medium">{t('nav_appliance_types')}</Link>
+          <Link href="/appliance-types" prefetch={false} className="text-white/80 hover:text-white text-sm font-medium">{t('nav_appliances')}</Link>
           <Link href="/users" prefetch={false} className="text-white/80 hover:text-white text-sm font-medium">{t('nav_users')}</Link>
         </>
       )}
+      <Link href="/activity" prefetch={false} className="text-white/80 hover:text-white text-sm font-medium">{t('nav_activity')}</Link>
       <div className="ml-auto flex items-center gap-4 whitespace-nowrap">
         <span className="text-sm">
           {/* Plain <a> = full page reload, so the language switch always takes effect immediately */}

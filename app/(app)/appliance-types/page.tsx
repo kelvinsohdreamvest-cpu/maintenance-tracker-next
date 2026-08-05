@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import { requireAdmin } from '@/lib/requireAdmin';
 import { getT } from '@/lib/t';
@@ -9,7 +10,7 @@ import { addType, deleteType } from './actions';
 export default async function ApplianceTypesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; page?: string; perPage?: string }>;
+  searchParams: Promise<{ error?: string; page?: string; perPage?: string; sort?: string; dir?: string }>;
 }) {
   await requireAdmin();
   const { t } = await getT();
@@ -18,13 +19,15 @@ export default async function ApplianceTypesPage({
   const supabase = await createClient();
   const { page, perPage, from, to } = parsePaging(sp);
 
-  const { data: types, count } = await supabase
-    .from('appliance_types')
-    .select('*', { count: 'exact' })
-    .order('sort_order')
-    .order('name')
-    .range(from, to);
-  // Exact per-type counts (a plain select('type') is capped at 1000 rows by PostgREST).
+  const sortKey = (['type', 'inuse', 'interval'].includes(sp.sort || '') ? sp.sort : 'type') as
+    | 'type'
+    | 'inuse'
+    | 'interval';
+  const dir = sp.dir === 'desc' ? 'desc' : 'asc';
+
+  // Small table — fetch all, count each type, then sort/paginate in memory
+  // (sorting by the computed "in use" count can't be done in the DB query).
+  const { data: types } = await supabase.from('appliance_types').select('*');
   const counts = new Map<string, number>();
   await Promise.all(
     (types || []).map(async (ty) => {
@@ -35,6 +38,28 @@ export default async function ApplianceTypesPage({
       counts.set(ty.name, count || 0);
     })
   );
+
+  const sorted = (types || [])
+    .map((ty) => ({ ty, n: counts.get(ty.name) || 0 }))
+    .sort((a, b) => {
+      let cmp: number;
+      if (sortKey === 'inuse') cmp = a.n - b.n;
+      else if (sortKey === 'interval') cmp = (a.ty.default_interval_days ?? 0) - (b.ty.default_interval_days ?? 0);
+      else cmp = a.ty.name.localeCompare(b.ty.name);
+      if (cmp === 0 && sortKey !== 'type') cmp = a.ty.name.localeCompare(b.ty.name); // stable tiebreak
+      return dir === 'asc' ? cmp : -cmp;
+    });
+  const total = sorted.length;
+  const pageRows = sorted.slice(from, to + 1);
+
+  const sortHref = (col: string) => {
+    const params = new URLSearchParams();
+    if (sp.perPage) params.set('perPage', sp.perPage);
+    params.set('sort', col);
+    params.set('dir', sortKey === col && dir === 'asc' ? 'desc' : 'asc');
+    return '/appliance-types?' + params.toString();
+  };
+  const arrow = (col: string) => (sortKey === col ? (dir === 'asc' ? ' ▲' : ' ▼') : '');
 
   const editLabels = {
     edit: t('edit'),
@@ -48,7 +73,7 @@ export default async function ApplianceTypesPage({
 
   return (
     <div className="container-page" style={{ maxWidth: 760 }}>
-      <h1 className="text-2xl font-bold mb-5">{t('appliance_types')}</h1>
+      <h1 className="text-2xl font-bold mb-5">{t('nav_appliances')}</h1>
 
       <div className="card">
         <h2 className="font-semibold mb-3">{t('add_new_type')}</h2>
@@ -62,10 +87,14 @@ export default async function ApplianceTypesPage({
       <div className="card !p-0">
         <div className="table-wrap">
           <table className="data">
-            <thead><tr><th>{t('col_type')}</th><th>{t('in_use')}</th><th>{t('col_default_interval')}</th><th></th></tr></thead>
+            <thead><tr>
+              <th><Link href={sortHref('type')} className="hover:underline" style={{ color: 'inherit' }}>{t('col_type')}{arrow('type')}</Link></th>
+              <th><Link href={sortHref('inuse')} className="hover:underline" style={{ color: 'inherit' }}>{t('in_use')}{arrow('inuse')}</Link></th>
+              <th><Link href={sortHref('interval')} className="hover:underline" style={{ color: 'inherit' }}>{t('col_default_interval')}{arrow('interval')}</Link></th>
+              <th></th>
+            </tr></thead>
             <tbody>
-              {(types || []).map((ty) => {
-                const n = counts.get(ty.name) || 0;
+              {pageRows.map(({ ty, n }) => {
                 return (
                   <tr key={ty.id}>
                     <td className="font-medium">{ty.name}</td>
@@ -89,7 +118,7 @@ export default async function ApplianceTypesPage({
               })}
             </tbody>
           </table>
-          <TablePager total={count ?? 0} page={page} perPage={perPage} labels={pagerLabels(t)} />
+          <TablePager total={total} page={page} perPage={perPage} labels={pagerLabels(t)} />
         </div>
       </div>
       <p className="text-gray-400 text-xs mt-3">{t('type_note')}</p>

@@ -20,6 +20,7 @@ export const DICT: Record<string, { en: string; zh: string }> = {
   nav_condos: { en: 'Condos', zh: 'Condo' },
   nav_activity: { en: 'Activity Log', zh: '操作记录' },
   nav_appliance_types: { en: 'Appliance Types', zh: '电器类型' },
+  nav_appliances: { en: 'Appliances', zh: '电器' },
   nav_upcoming: { en: 'Upcoming', zh: '即将保养' },
   nav_users: { en: 'Users', zh: '用户' },
   logout: { en: 'Logout', zh: '登出' },
